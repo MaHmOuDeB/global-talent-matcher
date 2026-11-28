@@ -6,6 +6,9 @@ affiliated with AIESEC. It only matches: it never applies or writes anything for
 **Open the app:** https://MaHmOuDeB.github.io/global-talent-matcher/
 
 - Works in any modern browser on Windows, macOS, Linux, ChromeOS and phones. No account, no install.
+- Can be installed as an app with its own icon and window. Chrome or Edge (Windows, macOS, Linux, Android):
+  press "Install as an app" at the top of the page. Safari on a Mac: File, then "Add to Dock". iPhone or
+  iPad: Share, then "Add to Home Screen". The installed app opens offline and updates itself.
 - The CV is read inside the browser and is not uploaded anywhere by the app.
 - Optional second opinion from any AI chat (ChatGPT, Gemini, Copilot, Claude) by copy and paste.
 - An offline copy (one file, works without internet) can be downloaded from
