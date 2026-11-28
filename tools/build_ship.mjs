@@ -101,6 +101,14 @@ writeFileSync(path.join(site, 'match.js'), matchJs);
 writeFileSync(path.join(site, 'ai.js'), aiJs);
 writeFileSync(path.join(site, 'listings.json'), listingsRaw);
 writeFileSync(path.join(site, 'pdf.worker.min.js'), vend['pdf.worker.min.js']);
+// One-page quick guide (guide/): the page as a complete document, its pictures and the PDF.
+{
+  const g = path.join(root, 'guide'), gs = path.join(site, 'guide');
+  mkdirSync(path.join(gs, 'img'), { recursive: true });
+  writeFileSync(path.join(gs, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>\n' + readFileSync(path.join(g, 'index.html'), 'utf8') + '\n</body></html>');
+  for (const f of readdirSync(path.join(g, 'img'))) if (f.endsWith('.png')) copyFileSync(path.join(g, 'img', f), path.join(gs, 'img', f));
+  copyFileSync(path.join(g, 'Global-Talent-Matcher-Quick-Guide.pdf'), path.join(gs, 'Global-Talent-Matcher-Quick-Guide.pdf'));
+}
 
 // ---- c) notices ----
 const notice = `Global Talent Matcher: third-party components
