@@ -959,6 +959,7 @@ if(typeof document !== 'undefined'){
     var a = t('a','','AIESEC Global Talent listings'); a.href = link; a.target='_blank'; a.rel='noopener noreferrer';
     p.appendChild(a);
     p.appendChild(document.createTextNode('. The snapshot may be out of date, check the role on AIESEC.'));
+    liveSiteLink(p, ' For the list that is refreshed every day, ');
     staleNotice();
   }
   /* A snapshot older than 7 days gets a clear notice with its date and age. */
@@ -971,6 +972,7 @@ if(typeof document !== 'undefined'){
     n.hidden = false;
     n.appendChild(t('b','','This list is out of date. '));
     n.appendChild(document.createTextNode('The listings were collected on '+new Date(ms).toISOString().slice(0,10)+', '+days+' days ago. Roles may have closed or changed, so check each role on AIESEC before you apply.'));
+    liveSiteLink(n, ' For today\u2019s list, ');
   }
 
   async function detectCapabilities(){
@@ -1019,6 +1021,15 @@ if(typeof document !== 'undefined'){
 
   /* The listings file that the project's website refreshes every day (GitHub Pages, allows cross-origin reads).
      Asked for only when the page runs inside Claude; resolves null on any failure or after 6 seconds. */
+  var LIVE_SITE_URL = 'https://mahmoudeb.github.io/global-talent-matcher/';
+  /* Inside Claude the list is a saved copy, so point to the website, which is refreshed every day. */
+  function liveSiteLink(parent, lead){
+    if(S.liveData || !/(^|\.)claudeusercontent\.com$/.test(String(location.hostname||''))) return;
+    parent.appendChild(document.createTextNode(lead));
+    var a = t('a','','open the website version'); a.href = LIVE_SITE_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    parent.appendChild(a);
+    parent.appendChild(document.createTextNode('.'));
+  }
   var LIVE_DATA_URL = 'https://MaHmOuDeB.github.io/global-talent-matcher/listings.json';
   function fetchLiveData(){
     try{
