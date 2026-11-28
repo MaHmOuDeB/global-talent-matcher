@@ -1,0 +1,77 @@
+# Collects the AIESEC Global Talent listings once a day, checks them, saves them in the repository
+# and publishes the app as a website (GitHub Pages). No AI and no personal computer involved.
+name: Update listings and publish site
+
+on:
+  schedule:
+    - cron: '23 4 * * *'   # every day at 04:23 UTC
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Collect fresh listings from AIESEC before publishing
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ['app/**', 'tools/build_ship.mjs', '.github/workflows/update.yml']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-and-publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Collect and check the listings
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
+        run: |
+          (cd tools && npm ci)
+          mkdir -p data
+          if ! bash tools/refresh.sh; then
+            echo "::error::Listings update failed: $(cat data/refresh_status.txt 2>/dev/null)"
+            tail -n 40 data/refresh.log || true
+            exit 1
+          fi
+          cat data/refresh_status.txt
+
+      - name: Save the new list in the repository
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/listings.json data/daily_changes.csv
+          git diff --cached --quiet || git commit -m "Daily listings update $(date -u +%F)"
+          git push
+
+      - name: Build the website
+        run: |
+          node tools/build_ship.mjs
+          cp ship/GlobalTalentMatcher.html ship/site/GlobalTalentMatcher.html
+          cp ship/NOTICE.txt ship/site/NOTICE.txt
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ship/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,20 @@
+# Only the files listed here are published. Everything else in this folder stays private.
+/*
+!/.gitignore
+!/.github/
+!/README.md
+!/app/
+/app/BRIEF.md
+/app/REPORT.md
+!/tools/
+/tools/node_modules/
+/tools/eval/
+/tools/qa_test.mjs
+/tools/qa_offline.mjs
+/tools/gates.sh
+/tools/rank_probe.mjs
+/tools/screens.mjs
+!/data/
+/data/*
+!/data/daily_changes.csv
+.DS_Store

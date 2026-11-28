@@ -1,0 +1,1103 @@
+<title>Global Talent Matcher</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --surface-2:#e9eeec; --fg:#14211d; --muted:#4f625c; --line:#cfd8d4;
+  --accent:#0a6a5d; --accent-fg:#ffffff; --accent-soft:#d6ece7;
+  --warn:#9a4a05; --warn-soft:#fbe9d2; --bad:#a3231b; --bad-soft:#f8dedb; --ok:#14663a; --ok-soft:#d9efe1;
+  --focus:#0a6a5d;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+  --font-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --control-h:44px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1614; --surface:#162220; --surface-2:#1f2e2b; --fg:#e6efec; --muted:#9db3ad; --line:#2c3d39;
+    --accent:#4fc4b0; --accent-fg:#06201b; --accent-soft:#17342f;
+    --warn:#f0b36a; --warn-soft:#3a2a13; --bad:#ff9d94; --bad-soft:#401b18; --ok:#7fd7a0; --ok-soft:#173424;
+    --focus:#4fc4b0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1614; --surface:#162220; --surface-2:#1f2e2b; --fg:#e6efec; --muted:#9db3ad; --line:#2c3d39;
+  --accent:#4fc4b0; --accent-fg:#06201b; --accent-soft:#17342f;
+  --warn:#f0b36a; --warn-soft:#3a2a13; --bad:#ff9d94; --bad-soft:#401b18; --ok:#7fd7a0; --ok-soft:#173424;
+  --focus:#4fc4b0;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.5}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+.inner{max-width:1000px;margin:0 auto;min-width:0}
+h1,h2{font-family:var(--font-head);margin:0;letter-spacing:-.01em;line-height:1.15}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);font-weight:700}
+h2{font-size:1.25rem;font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+.lede{color:var(--muted);margin-top:8px;max-width:62ch}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+header.top{padding:8px 0 20px;border-bottom:2px solid var(--fg);margin-bottom:24px}
+section.step{border-top:1px solid var(--line);padding:22px 0}
+section.step:first-of-type{border-top:0;padding-top:0}
+.step-head{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.step-n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-family:var(--font-num);font-size:1.05rem;font-weight:500}
+.hint{color:var(--muted);font-size:.9rem}
+label.f{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+textarea,input[type=text],input[type=number],input[type=date],input[type=search],select{
+  width:100%;min-width:0;min-height:var(--control-h);font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:8px 10px}
+/* Safari/WebKit ignores min-height on a native select and makes date fields taller: draw the select itself (arrow from two gradients, token colours) */
+select{-webkit-appearance:none;appearance:none;height:var(--control-h);padding-right:34px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),linear-gradient(135deg,var(--fg) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+input[type=date]{height:var(--control-h);padding-top:0;padding-bottom:0}
+textarea{min-height:170px;resize:vertical;font-size:.9rem;line-height:1.45}
+button,.btn{font:inherit;font-weight:600;cursor:pointer;border-radius:3px;border:1px solid var(--fg);background:var(--surface);color:var(--fg);padding:8px 14px;min-height:var(--control-h)}
+button:hover{background:var(--surface-2)}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.primary:hover{filter:brightness(1.08);background:var(--accent)}
+button[disabled]{opacity:.55;cursor:not-allowed}
+button.link{border:0;background:none;color:var(--accent);text-decoration:underline;padding:4px 2px;min-height:0;font-weight:500}
+button.link:hover{background:none}
+button:active{filter:brightness(.92)}
+button[disabled]:active{filter:none}
+.cvgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px}
+@media (max-width:760px){.cvgrid{grid-template-columns:minmax(0,1fr)}}
+.drop{border:2px dashed var(--line);border-radius:3px;padding:18px;text-align:center;background:var(--surface);display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;min-height:170px}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:2px;background:var(--warn-soft);color:var(--warn)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.status{font-size:.9rem;color:var(--muted);min-height:1.4em;margin-top:8px}
+.status.err,.hint.err{color:var(--bad)}
+.limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px 24px}
+.limits>div{min-width:0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:600;font-size:.9rem;padding:0;margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+.row>*{min-width:0}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.95rem;margin:4px 0}
+.check input{margin-top:4px;flex:none;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.82rem;padding:2px 8px;border-radius:2px;background:var(--surface-2);color:var(--fg);max-width:100%;overflow-wrap:anywhere}
+.chip.match{background:var(--ok-soft);color:var(--ok)}
+.chip.miss{background:var(--bad-soft);color:var(--bad)}
+.chip.flag{background:var(--warn-soft);color:var(--warn)}
+.chip button{border:0;background:none;padding:0 2px;min-height:0;color:inherit;font-weight:700}
+.chip button:hover{background:none;opacity:.7}
+.chip.miss.soft{background:var(--surface-2);color:var(--muted)}
+.glabel{font-size:.76rem;font-weight:600;color:var(--muted);align-self:center;margin-right:-2px}
+.clist{border:1px solid var(--line);background:var(--surface);max-height:300px;overflow:auto;margin-top:6px;border-radius:3px}
+.crow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:3px 8px;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.cname{min-width:0;overflow-wrap:anywhere;font-size:.92rem}
+.tgs{display:inline-flex;gap:6px;flex:none}
+button.tog{min-height:36px;min-width:64px;padding:0 10px;font-size:.85rem;font-weight:500;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px}
+button.tog:hover{background:var(--surface-2);color:var(--fg)}
+button.tog[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+button.tog.never[aria-pressed=true]{background:var(--bad);color:var(--surface);border-color:var(--bad)}
+.crow.on-only{background:var(--accent-soft)}
+.crow.on-never{background:var(--bad-soft)}
+.crow.on-never .cname{text-decoration:line-through;color:var(--muted)}
+.csum{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:.92rem}
+.csvbox{width:100%;min-height:120px;margin-top:8px;font-family:var(--font-num);font-size:.8rem}
+.intakes{list-style:none;margin:8px 0 0;padding:0;font-size:.9rem}
+.intakes li{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.fit{font-size:.88rem;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.empty button{margin-top:10px}
+.langs label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);padding:3px 10px;border-radius:2px;font-size:.88rem;cursor:pointer}
+.langs label:hover{background:var(--surface-2)}
+.langs label.on{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.check:hover,details summary:hover{opacity:.85}
+.langs input{accent-color:var(--accent)}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langmore{margin-top:8px}
+.langmore .langs{margin-top:8px}
+.funnel{font-family:var(--font-head);font-size:clamp(1.1rem,3.4vw,1.5rem);font-weight:700;overflow-wrap:anywhere}
+.funnel .arrow{color:var(--muted);font-weight:500}
+.reasons{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.88rem;color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:16px 0}
+.toolbar>*{min-width:0}
+.toolbar .grow{flex:1 1 200px}
+.toolbar .sel{flex:0 1 190px}
+.how,.ai-box{border:1px solid var(--line);background:var(--surface);border-radius:3px;margin:0 0 16px}
+.how>summary,.ai-box>summary{padding:10px 14px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.how[open]>summary,.ai-box[open]>summary{border-bottom:1px solid var(--line)}
+.how .body,.ai-box .body{padding:12px 14px}
+.how ul{margin:0;padding-left:20px;font-size:.92rem}
+.how li{margin:4px 0}
+.ai-box{border-left:3px solid var(--accent)}
+.ai-opt{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.ai-opt h4{margin:0 0 6px;font-size:1rem;font-family:var(--font-head)}
+ol.ai-steps{margin:8px 0 0;padding-left:22px}
+ol.ai-steps>li{margin:0 0 14px;padding-left:4px}
+ol.ai-steps textarea{margin-top:8px}
+.ailinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ailinks a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);text-decoration:none;font-weight:500;font-size:.9rem}
+.ailinks a:hover{background:var(--surface-2)}
+.aibox-ta{min-height:110px;font-family:var(--font-num);font-size:.8rem}
+.ai-banner{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-left:3px solid var(--accent);background:var(--accent-soft);padding:8px 12px;margin:12px 0}
+.ai-banner span{flex:1 1 220px;min-width:0;font-size:.92rem}
+.notice{border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--fg);padding:10px 14px;margin:0 0 16px;font-size:.92rem}
+.notice b{color:var(--warn)}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--fg)}
+.item{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.score{width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--accent);color:var(--accent-fg);border-radius:2px;font-family:var(--font-num);font-size:1.35rem;font-weight:500;line-height:1}
+.score small{font-size:.72rem;font-family:var(--font-body);font-weight:600;margin-top:4px;opacity:.95}
+.score.mid{background:var(--surface-2);color:var(--fg);border:1px solid var(--fg)}
+.score.low{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.item h3{font-family:var(--font-head);font-size:1.08rem;margin:0;line-height:1.25;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.9rem;color:var(--muted);margin-top:4px}
+.meta span{min-width:0;overflow-wrap:anywhere}
+.meta .warn{color:var(--warn);font-weight:600}
+.meta .gone{color:var(--bad);font-weight:600}
+.why{font-size:.9rem;margin-top:8px;overflow-wrap:anywhere}
+.why b{font-weight:600}
+.item .actions{margin-top:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+details summary{cursor:pointer;color:var(--accent);font-size:.9rem}
+details p{font-size:.88rem;color:var(--muted);margin-top:6px;white-space:pre-line;overflow-wrap:anywhere}
+.empty{padding:24px 0;color:var(--muted)}
+footer{margin-top:32px;padding-top:16px;border-top:2px solid var(--fg);font-size:.88rem;color:var(--muted);display:grid;gap:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:480px){.item{grid-template-columns:54px minmax(0,1fr);gap:4px 12px}.score{width:54px;height:54px;font-size:1.1rem}}
+@media (max-width:600px){
+  .check{align-items:center;min-height:44px;margin:0}
+  .check input{width:22px;height:22px;margin:0}
+  .langs label{min-height:44px;padding:0 14px}
+  .langs input{width:20px;height:20px}
+  details summary{min-height:44px;display:flex;align-items:center}
+  .item .actions a,.intakes a{display:inline-flex;align-items:center;min-height:44px}
+  button.link{min-height:44px;padding:4px 8px}
+  .chip button{min-width:44px;min-height:44px;margin:-8px -6px -8px 0}
+  button.tog{min-height:44px}
+  .crow{padding:2px 6px}
+}
+</style>
+
+<div class="wrap"><div class="inner">
+<header class="top">
+  <h1>Global Talent Matcher</h1>
+  <p class="lede">See which AIESEC Global Talent internships fit your CV best. 1 Add your CV, 2 set your limits, 3 see ranked matches; results update as you change anything. Matching only: nothing is written or sent for you.</p>
+  <div class="row" id="installRow" hidden style="margin-top:12px"><button type="button" id="installApp">Install as an app</button><span class="hint" id="installStatus" role="status" aria-live="polite">Adds it to this computer with its own window and icon (needs the Claude desktop app).</span></div>
+</header>
+
+<div class="notice" id="staleNote" role="status" hidden></div>
+
+<details class="how" id="how">
+  <summary>How this works</summary>
+  <div class="body"><ul>
+    <li><b>Privacy.</b> Your CV is read and matched in this browser. It leaves your device only if you choose the optional AI second opinion below, and then only to the AI you pick.</li>
+    <li><b>The score is a keyword match</b> between your CV and each role's skills, field, languages and text. It is not a hiring chance.</li>
+    <li><b>The AI opinion is optional.</b> It re-scores the 30 best roles and gives a short reason. You can copy a prompt into any AI chat, or use one click if you open this page in Claude.</li>
+    <li><b>Limits.</b> The data is a snapshot, so a role may have closed or changed. Duplicate roles are merged into one card. Pay in other currencies is converted roughly.</li>
+    <li><b>Always check the role on AIESEC</b> before you apply. This is an independent tool and does not apply for you.</li>
+  </ul></div>
+</details>
+
+<section class="step" aria-labelledby="h-cv">
+  <div class="step-head"><span class="step-n" aria-hidden="true">1</span><h2 id="h-cv">Your CV</h2><span id="sampleBadge" class="badge">Example CV, upload yours</span></div>
+  <div class="cvgrid">
+    <div class="drop" id="drop">
+      <p><strong>Drop a PDF or DOCX here</strong></p>
+      <input type="file" id="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Choose CV file">
+      <button type="button" class="primary" id="pick">Choose file</button>
+      <button type="button" class="link" id="useSample">Use the example CV again</button>
+      <p class="hint">The file is read in this browser. Or paste text on the right.</p>
+    </div>
+    <div>
+      <label class="f" for="cvText">CV text (editable)</label>
+      <textarea id="cvText" spellcheck="false"></textarea>
+    </div>
+  </div>
+  <div class="status" id="cvStatus" role="status" aria-live="polite"></div>
+</section>
+
+<section class="step" aria-labelledby="h-lim">
+  <div class="step-head"><span class="step-n" aria-hidden="true">2</span><h2 id="h-lim">Your limits</h2><span class="hint">All optional. Leave anything as it is to see every role.</span></div>
+  <div class="limits">
+    <div>
+      <fieldset>
+        <legend>Countries</legend>
+        <p class="hint" id="cHelp" style="margin-bottom:8px">Every country is included unless you change it. Tap <b>Only</b> to see just the countries you pick, or <b>Never</b> to hide a country. Tap again to undo.</p>
+        <label class="f sr" for="countryFilter">Find a country</label>
+        <input type="search" id="countryFilter" placeholder="Find a country" autocomplete="off">
+        <div class="clist" id="clist" aria-describedby="cHelp"></div>
+        <div class="csum" id="cSummary" aria-live="polite"></div>
+      </fieldset>
+    </div>
+    <div>
+      <fieldset>
+        <legend>Work setup</legend>
+        <label class="check"><input type="radio" name="mode" value="any" checked> On-site or remote</label>
+        <label class="check"><input type="radio" name="mode" value="onsite"> On-site only</label>
+        <label class="check"><input type="radio" name="mode" value="remote"> Remote only</label>
+      </fieldset>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="openOnly" checked> Hide roles whose application deadline has passed</label>
+      <label class="check"><input type="checkbox" id="graduated"> I have already graduated</label>
+      <label class="check" id="gradHideRow" hidden><input type="checkbox" id="gradHide" checked> Hide roles that need you to be a current student (otherwise they are only marked)</label>
+    </div>
+    <div>
+      <label class="f" for="startFrom">Start date, from and to</label>
+      <div class="row"><input type="date" id="startFrom" aria-label="Earliest start" style="flex:1 1 120px"><span class="hint">to</span><input type="date" id="startTo" aria-label="Latest start" style="flex:1 1 120px"></div>
+      <p class="hint err" id="dateHint" role="alert" hidden>The first date is after the second one.</p>
+      <label class="f" for="duration" style="margin-top:12px">Length of the internship</label>
+      <select id="duration"><option value="">Any length</option><option value="short">Up to 3 months</option><option value="mid">3 to 6 months</option><option value="long">6 to 12 months</option><option value="xl">Over 12 months</option></select>
+      <label class="f" for="minPay" style="margin-top:12px">Minimum pay per month (EUR)</label>
+      <input type="number" id="minPay" min="0" step="50" placeholder="No minimum" inputmode="numeric">
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="noPay" checked> Include roles with no pay listed</label>
+      <p class="hint" style="margin-top:4px">Pay in other currencies is converted roughly (rates as of Nov 2026).</p>
+      <label class="f" for="nat" style="margin-top:12px">My nationality (optional)</label>
+      <input type="text" id="nat" list="dlNat" placeholder="Type or pick a country" autocomplete="off">
+      <datalist id="dlNat"></datalist>
+      <p class="hint" id="natHint" style="margin-top:4px">Roles that are limited to other nationalities are hidden.</p>
+    </div>
+    <div>
+      <fieldset>
+        <legend>Languages you speak</legend>
+        <p class="hint" style="margin-bottom:8px">Ticked from your CV. Roles that require a language you don't speak are hidden.</p>
+        <div class="langs" id="langs"></div>
+        <details class="langmore" id="langMore"><summary id="langMoreSum">Add another language</summary><div class="langs" id="langsMore"></div></details>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+<section class="step" aria-labelledby="h-res">
+  <div class="step-head"><span class="step-n" aria-hidden="true">3</span><h2 id="h-res">Ranked matches</h2></div>
+  <p class="hint">Keyword match, not a hiring chance. Duplicate roles are merged into one card with several intakes.</p>
+  <div id="loadMsg" class="status" role="status" aria-live="polite">Loading listings…</div>
+  <div class="funnel" id="funnel" aria-live="polite"></div>
+  <div class="reasons" id="reasons"></div>
+
+  <details class="ai-box" id="aiBox">
+    <summary>Second opinion from an AI (optional)</summary>
+    <div class="body">
+      <p class="hint">An AI can read your CV and the 30 best-scoring roles and give each a score, a one-line reason and the main gap. It replaces the keyword score on those roles until you go back.</p>
+      <label class="check" style="margin-top:8px"><input type="checkbox" id="aiRedact" checked> Leave out my email, phone and links</label>
+      <p class="hint">Your name, employers and the rest of the CV text are still included, so use an AI service you trust.</p>
+
+      <div class="ai-opt" id="aiClaude" hidden>
+        <h4>One click with Claude</h4>
+        <p class="hint" style="margin:0 0 8px">Uses 1 request from your own Claude account; your CV text and the 30 roles are sent to Claude. It can take a minute or two.</p>
+        <div class="row">
+          <button type="button" class="primary" id="askClaude">Ask Claude to re-rank the top 30</button>
+          <button type="button" id="stopClaude" hidden>Stop</button>
+          <span class="hint" id="claudeStatus" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="ai-opt" id="aiAny">
+        <h4>Any AI chat (ChatGPT, Gemini, Copilot, Claude, ...)</h4>
+        <ol class="ai-steps">
+          <li><strong>Copy the prompt</strong>
+            <p class="hint">It holds your CV and the top 30 roles by current score.</p>
+            <div class="row" style="margin-top:6px"><button type="button" class="primary" id="copyPrompt">Copy the prompt</button><span class="hint" id="promptStatus" role="status" aria-live="polite"></span></div>
+            <textarea id="promptBox" class="aibox-ta" readonly hidden aria-label="Prompt text, selected for copying"></textarea>
+          </li>
+          <li><strong>Paste it into your AI chat and send</strong>
+            <p class="hint">Open the AI you use in a new tab, paste, and send. The prompt asks for a list of scores only.</p>
+            <p class="ailinks"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a><a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini</a><a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer">Copilot</a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a></p>
+          </li>
+          <li><strong>Paste the AI's answer here</strong>
+            <label class="f sr" for="aiAnswer">The AI's answer</label>
+            <textarea id="aiAnswer" class="aibox-ta" spellcheck="false" placeholder="Paste the whole answer here"></textarea>
+            <div class="row" style="margin-top:8px"><button type="button" class="primary" id="applyAi">Apply</button><span class="hint" id="aiStatus" role="status" aria-live="polite"></span></div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </details>
+  <div class="ai-banner" id="aiBanner" hidden>
+    <span id="aiBannerText"></span>
+    <button type="button" id="aiBack">Back to keyword scores</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="grow"><label class="f" for="search">Search results</label><input type="search" id="search" placeholder="Title, company, skill, country"></div>
+    <div class="sel"><label class="f" for="sort">Sort by</label>
+      <select id="sort"><option value="score">Best match</option><option value="deadline">Soonest deadline</option><option value="pay">Highest pay</option></select></div>
+    <div class="row"><button type="button" id="exportCsv" disabled>Export CSV</button><button type="button" id="copyCsv">Copy CSV</button></div>
+  </div>
+  <div class="status" id="exportStatus" role="status" aria-live="polite" style="margin-top:-8px"></div>
+  <textarea id="csvBox" class="csvbox" readonly hidden aria-label="CSV text, selected for copying"></textarea>
+
+  <ol class="list" id="list"></ol>
+  <div class="row" style="margin-top:14px"><button type="button" id="more" hidden>Show 50 more</button></div>
+</section>
+
+<footer>
+  <p id="snap"></p>
+  <p>Your CV stays in this browser. It is only sent to an AI if you choose the optional second opinion: to Claude on your own account if you press Ask Claude, or to whichever AI chat you paste the prompt into.</p>
+  <p>Independent tool, not made by or affiliated with AIESEC. Always check the role on AIESEC before applying. Pay conversions and match scores are rough guides.</p>
+</footer>
+</div></div>
+
+<script src="match.js"></script>
+<script src="ai.js"></script>
+<script>
+/* ---------- UI ---------- */
+if(typeof document !== 'undefined'){
+(function(){
+  var $ = function(id){return document.getElementById(id);};
+  function h(tag, cls, kids){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    (kids||[]).forEach(function(k){ if(k==null) return; e.appendChild(typeof k==='string' ? document.createTextNode(k) : k); });
+    return e;
+  }
+  function t(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; e.textContent = text; return e; }
+
+  var S = {
+    data:null, listings:[], meta:{}, langNames:[], profile:null, langs:new Set(), langTouched:false,
+    cm:{}, countryList:[], groups:[], natMap:{}, fileSeq:0, gen:0, lastSig:null, reasons:{},
+    eligible:[], shown:PAGE_SIZE, ai:{}, aiLabel:'', aiSent:null, claudeAbort:null,
+    sample:null, downloads:null, sampleOn:true, rows:[]
+  };
+
+  /* --- CV loading --- */
+  function setCvStatus(msg, err){ var e=$('cvStatus'); e.textContent=msg||''; e.className='status'+(err?' err':''); }
+  /* Library locations: an offline single-file build sets window.GTM_LIBS = {pdf, pdfWorker, mammoth}. */
+  function lib(key, dflt){ var L = window.GTM_LIBS; return (L && typeof L[key]==='string' && L[key]) ? L[key] : dflt; }
+  function loadScript(url){
+    return new Promise(function(res,rej){
+      var s = document.createElement('script'); s.src = url; s.onload = res; s.onerror = function(){ rej(new Error('Could not load '+url)); };
+      document.head.appendChild(s);
+    });
+  }
+  async function readPdf(buf){
+    if(!window.pdfjsLib) await loadScript(lib('pdf', PDFJS_URL));
+    if(!window.pdfjsLib) throw new Error('PDF reader not available');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = lib('pdfWorker', PDF_WORKER);
+    var pdf = await window.pdfjsLib.getDocument({data:buf}).promise;
+    var out = [];
+    for(var i=1;i<=Math.min(pdf.numPages,8);i++){
+      var pg = await pdf.getPage(i), tc = await pg.getTextContent(), line = '', lastY = null, lastEnd = null;
+      tc.items.forEach(function(it){
+        var tr = it.transform || [1,0,0,1,0,0];
+        var x = tr[4], y = tr[5], size = Math.abs(tr[0]) || 10;
+        if(lastY!==null && Math.abs(y-lastY)>3){ if(!/\n$/.test(line)) line += '\n'; lastEnd = null; }
+        /* Pieces on one line are joined directly; a space goes in only where the page shows a gap.
+           pdf.js often splits a word into several pieces, so a space after every piece breaks words. */
+        else if(lastEnd!==null && x-lastEnd > size*0.15 && !/\s$/.test(line) && !/^\s/.test(it.str)) line += ' ';
+        line += it.str;
+        if(it.hasEOL){ line += '\n'; lastEnd = null; } else { lastEnd = x + (it.width||0); }
+        lastY = y;
+      });
+      out.push(line);
+    }
+    return out.join('\n');
+  }
+  async function readDocx(buf){
+    if(!window.mammoth) await loadScript(lib('mammoth', MAMMOTH_URL));
+    if(!window.mammoth) throw new Error('DOCX reader not available');
+    var r = await window.mammoth.extractRawText({arrayBuffer:buf});
+    return r.value;
+  }
+  async function handleFile(f){
+    if(!f) return;
+    var seq = ++S.fileSeq;
+    setCvStatus('Reading '+f.name+'\u2026');
+    try{
+      var buf = await f.arrayBuffer(), text;
+      if(/\.pdf$/i.test(f.name) || f.type==='application/pdf') text = await readPdf(buf);
+      else if(/\.docx$/i.test(f.name)) text = await readDocx(buf);
+      else { if(seq===S.fileSeq) setCvStatus('Use a PDF or DOCX file, or paste your CV text.', true); return; }
+      /* A newer file or paste started while this one was being read: drop this result. */
+      if(seq!==S.fileSeq) return;
+      text = repairUnknownChars(String(text||'').normalize('NFC'), S.listings||[]);
+      text = text.replace(/[ \t]+\n/g,'\n').trim();
+      if(text.length<40){ setCvStatus('Very little text found (scanned PDF?). Paste your CV text instead.', true); return; }
+      $('cvText').value = text;
+      S.sampleOn = false; S.langTouched = false;
+      onCvChanged(true);
+      setCvStatus('Read '+f.name+': '+text.length.toLocaleString('en')+' characters. Check the text on the right.'+germanNote());
+    }catch(e){
+      if(seq!==S.fileSeq) return;
+      setCvStatus('Could not read that file here ('+(e&&e.message?e.message:'error')+'). Paste your CV text instead.', true);
+    }
+  }
+  function germanNote(){
+    return S.profile && S.profile.german ? ' German CV detected: '+S.profile.germanTerms+' German terms are matched to the English skill names in the listings.' : '';
+  }
+  function pasteStatus(){
+    var n = $('cvText').value.length;
+    setCvStatus(n ? 'Using the text in the box: '+n.toLocaleString('en')+' characters.'+germanNote() : 'The box is empty: paste your CV text or choose a file.');
+  }
+  /* Languages to tick for a CV: the language it is written in (German if the German detector fires, otherwise
+     English) plus every language it names. */
+  function cvLangs(txt){
+    var det = detectLanguages(txt, S.langNames);
+    var own = translateGerman(txt).de ? 'German' : 'English';
+    if(S.langNames.indexOf(own)>=0 && det.indexOf(own)<0) det.push(own);
+    return det;
+  }
+  /* AI scores belong to one CV and one language set: stop a running Claude request, drop the scores and the prompt. */
+  function invalidateAi(){
+    S.gen = (S.gen||0)+1; S.ai = {}; S.aiLabel = ''; S.aiSent = null;
+    if(S.claudeAbort) S.claudeAbort.abort();
+    $('aiBanner').hidden = true;
+    $('promptBox').hidden = true; $('promptBox').value = '';
+    $('aiAnswer').value = ''; $('aiStatus').textContent = ''; $('aiStatus').className = 'hint';
+    $('promptStatus').textContent = ''; $('claudeStatus').textContent = '';
+  }
+  function onCvChanged(prefillLangs){
+    var txt = $('cvText').value;
+    S.sampleOn = (txt===SAMPLE_CV);
+    $('sampleBadge').hidden = !S.sampleOn;
+    if(prefillLangs && !S.langTouched){
+      S.langs = new Set(cvLangs(txt));
+      renderLangs();
+    }
+    S.profile = buildProfile(txt, Array.from(S.langs));
+    invalidateAi();
+    refresh();
+  }
+
+  /* --- limits UI --- */
+  function plain(s){ return normText(s).normalize('NFD').replace(/[\u0300-\u036F]/g,''); }
+  function setCountryMode(name, mode){
+    if(mode==='any') delete S.cm[name]; else S.cm[name] = mode;
+    syncCountryRows(); drawCountrySummary(); refresh();
+  }
+  function syncCountryRows(){
+    document.querySelectorAll('#clist .crow').forEach(function(row){
+      var m = S.cm[row.dataset.country] || 'any';
+      row.querySelectorAll('button.tog').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode===m ? 'true' : 'false'); });
+      row.classList.toggle('on-only', m==='only');
+      row.classList.toggle('on-never', m==='never');
+    });
+  }
+  function buildCountryList(){
+    var box = $('clist'); box.textContent = '';
+    S.countryList.forEach(function(c){
+      var row = document.createElement('div'); row.className = 'crow';
+      row.dataset.country = c.name; row.dataset.plain = plain(c.name);
+      row.appendChild(t('div','cname',c.name+' ('+c.count+')'));
+      var tg = document.createElement('div'); tg.className = 'tgs'; tg.setAttribute('role','group'); tg.setAttribute('aria-label',c.name);
+      [['only','Only','Show only '],['never','Never','Hide ']].forEach(function(m){
+        var b = t('button','tog '+m[0],m[1]); b.type = 'button'; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label', m[2]+c.name);
+        /* A second tap on a pressed button releases it: no limit for that country. */
+        b.addEventListener('click',function(){ setCountryMode(c.name, S.cm[c.name]===m[0] ? 'any' : m[0]); });
+        tg.appendChild(b);
+      });
+      row.appendChild(tg); box.appendChild(row);
+    });
+  }
+  function filterCountries(){
+    var q = plain($('countryFilter').value);
+    document.querySelectorAll('#clist .crow').forEach(function(r){ r.hidden = !!q && r.dataset.plain.indexOf(q)<0; });
+  }
+  function setCountryRow(name, mode){ setCountryMode(name, mode); }
+  function drawCountrySummary(){
+    var box = $('cSummary'); box.textContent = '';
+    var only = [], never = [];
+    S.countryList.forEach(function(c){ if(S.cm[c.name]==='only') only.push(c.name); else if(S.cm[c.name]==='never') never.push(c.name); });
+    if(!only.length && !never.length){ box.appendChild(t('span','hint','Showing all countries.')); return; }
+    function group(label, names){
+      box.appendChild(t('span','glabel',label));
+      names.forEach(function(n){
+        var chip = h('span','chip',[document.createTextNode(n)]);
+        var b = t('button','','\u00D7'); b.type = 'button'; b.setAttribute('aria-label','Remove '+n);
+        b.addEventListener('click',function(){ setCountryRow(n,'any'); });
+        chip.appendChild(b); box.appendChild(chip);
+      });
+    }
+    if(only.length) group('Showing only:', only);
+    /* With an Only list, Never is redundant for other countries, so it is listed only when it adds something. */
+    if(never.length) group(only.length ? 'Hiding:' : 'Showing all countries except:', never);
+    var clr = t('button','link','Clear countries'); clr.type = 'button';
+    clr.addEventListener('click',function(){ S.cm = {}; syncCountryRows(); drawCountrySummary(); refresh(); });
+    box.appendChild(clr);
+  }
+  function resetLimits(){
+    S.cm = {};
+    syncCountryRows();
+    $('countryFilter').value = ''; filterCountries(); drawCountrySummary();
+    document.querySelector('input[name=mode][value=any]').checked = true;
+    $('openOnly').checked = true; $('graduated').checked = false; $('gradHide').checked = true; $('gradHideRow').hidden = true;
+    $('startFrom').value = ''; $('startTo').value = ''; $('minPay').value = ''; $('noPay').checked = true;
+    $('duration').value = ''; $('nat').value = '';
+    clearTimeout(refreshTimer); compute();
+  }
+  /* Languages ticked from the CV are shown; the rest sit under "Add another language" so the list stays short.
+     A pill stays where it is when ticked or unticked, and the lists are rebuilt only when the CV changes. */
+  function renderLangs(){
+    var box = $('langs'), more = $('langsMore'); box.textContent = ''; more.textContent = '';
+    var rest = 0;
+    S.langNames.forEach(function(n){
+      var cb = document.createElement('input'); cb.type='checkbox'; cb.checked = S.langs.has(n);
+      var lab = h('label', cb.checked?'on':'', [cb, document.createTextNode(n)]);
+      cb.addEventListener('change',function(){
+        if(cb.checked) S.langs.add(n); else S.langs.delete(n);
+        lab.className = cb.checked ? 'on' : '';
+        S.langTouched = true;
+        S.profile = buildProfile($('cvText').value, Array.from(S.langs));
+        invalidateAi();
+        refresh();
+      });
+      if(cb.checked) box.appendChild(lab); else { more.appendChild(lab); rest++; }
+    });
+    if(!box.childNodes.length) box.appendChild(t('span','hint','No language found in the CV yet.'));
+    $('langMoreSum').textContent = 'Add another language ('+rest+' more)';
+  }
+  function limits(){
+    var mode = document.querySelector('input[name=mode]:checked').value;
+    var mp = parseFloat($('minPay').value);
+    var inc = new Set(), exc = new Set();
+    Object.keys(S.cm).forEach(function(n){ (S.cm[n]==='only'?inc:exc).add(n.toLowerCase()); });
+    var nv = normText($('nat').value), nat = nv && S.natMap[nv] ? nv : '';
+    var nh = $('natHint');
+    if(nv && !nat){ nh.textContent = 'Not in the list: pick a country from the suggestions, or clear the box.'; nh.className = 'hint err'; }
+    else { nh.textContent = 'Roles that are limited to other nationalities are hidden.'; nh.className = 'hint'; }
+    return {
+      include:inc, exclude:exc, mode:mode, openOnly:$('openOnly').checked,
+      startFrom:$('startFrom').value, startTo:$('startTo').value, minPay:isFinite(mp)?mp:0, noPay:$('noPay').checked,
+      duration:$('duration').value, nationality:nat,
+      graduated:$('graduated').checked, gradHide:$('gradHide').checked
+    };
+  }
+
+  /* --- compute + render --- */
+  var refreshTimer = null;
+  function refresh(){ clearTimeout(refreshTimer); refreshTimer = setTimeout(compute, 120); }
+
+  function finalScore(r){ var c = S.ai[r.l.id]; return c ? c.score : r.sc.score; }
+  function byDeadline(a,b){ return String(a.slot.applications_close_date||'9999').localeCompare(String(b.slot.applications_close_date||'9999')); }
+
+  function compute(){
+    if(!S.profile || !S.groups.length){ return; }
+    var lim = limits(), today = isoToday(), reasons = {}, elig = [];
+    $('dateHint').hidden = !(lim.startFrom && lim.startTo && lim.startFrom > lim.startTo);
+    /* A role is one card; its listings (same title, company and place) are its intakes. */
+    S.groups.forEach(function(g){
+      var ok = [], why = null;
+      g.forEach(function(l){
+        var c = checkLimits(l, lim, today);
+        if(!c.ok){ if(!why) why = c.reason; return; }
+        var sc = scoreListing(S.profile, l);
+        if(sc.excluded){ if(!why) why = sc.excluded; return; }
+        ok.push({l:l, sc:sc, slot:c.slot, eur:monthlyEur(l)});
+      });
+      if(!ok.length){ if(why) reasons[why] = (reasons[why]||0)+1; return; }
+      /* The card is the intake with the soonest deadline (its skills, score and link); all intakes are listed. */
+      ok.sort(byDeadline);
+      var best = ok[0];
+      var intakes = ok.map(function(m){ return {l:m.l, slot:m.slot}; });
+      elig.push({l:best.l, sc:best.sc, slot:intakes[0].slot, eur:best.eur, intakes:intakes});
+    });
+    elig.sort(function(a,b){ return b.sc.score-a.sc.score; });
+    S.eligible = elig; S.reasons = reasons; S.shown = PAGE_SIZE;
+    render();
+  }
+
+  function rowsForView(){
+    var q = $('search').value.trim().toLowerCase(), sort = $('sort').value;
+    var rows = S.eligible.filter(function(r){
+      if(!q) return true;
+      var l = r.l;
+      var hay = [l.title,l.company,l.location,l.country].concat((l.skills||[]).map(function(s){return s.name;})).join(' ').toLowerCase();
+      return hay.indexOf(q)>=0;
+    });
+    rows = rows.slice();
+    if(sort==='score') rows.sort(function(a,b){ return finalScore(b)-finalScore(a); });
+    else if(sort==='deadline') rows.sort(function(a,b){ return byDeadline(a,b) || (finalScore(b)-finalScore(a)); });
+    else rows.sort(function(a,b){ return (b.eur==null?-1:b.eur)-(a.eur==null?-1:a.eur) || (finalScore(b)-finalScore(a)); });
+    return rows;
+  }
+
+  function fmtMoney(l){
+    if(!(Number(l.salary)>0)) return null;
+    var cur = l.currency||'', per = String(l.period||'per month').replace(/^per /,'/');
+    return Number(l.salary).toLocaleString('en')+' '+cur+' '+per;
+  }
+  function deadlineInfo(slot){
+    var c = slot && slot.applications_close_date ? String(slot.applications_close_date).slice(0,10) : null;
+    if(!c) return null;
+    var d = daysBetween(isoToday(), c);
+    var txt, cls='';
+    if(d===null) txt = c;
+    else if(d<0){ txt = c+' (closed '+(-d)+' day'+(d===-1?'':'s')+' ago)'; cls='gone'; }
+    else if(d===0){ txt = c+' (closes today)'; cls='warn'; }
+    else { txt = c+' ('+d+' day'+(d===1?'':'s')+' left)'; if(d<7) cls='warn'; }
+    return {txt:txt, cls:cls, date:c};
+  }
+
+  function exportStatus(msg, err){ var e=$('exportStatus'); e.textContent=msg||''; e.className='status'+(err?' err':''); e.style.marginTop='-8px'; }
+  function updateExportButtons(){ /* Export CSV and Copy CSV are always shown; Export tries the best way to save the file available here. */ }
+
+  function render(){
+    var total = S.groups.length, elig = S.eligible.length;
+    var rows = rowsForView(); S.rows = rows;
+    var shownN = Math.min(rows.length, S.shown);
+    /* New results: an old "Copied N roles" message or CSV box no longer describes them. */
+    var sig = rows.map(function(r){ return r.l.id; }).join(',');
+    if(sig!==S.lastSig){ S.lastSig = sig; exportStatus(''); $('csvBox').hidden = true; }
+    var f = $('funnel'); f.textContent='';
+    function part(n,lab){ var s = document.createElement('span'); s.appendChild(t('span','num',n.toLocaleString('en'))); s.appendChild(document.createTextNode(' '+lab)); return s; }
+    f.appendChild(part(total,'listed'));
+    f.appendChild(t('span','arrow',' \u2192 '));
+    f.appendChild(part(elig,'meet your limits'));
+    f.appendChild(t('span','arrow',' \u2192 '));
+    f.appendChild(part(shownN, rows.length<elig ? 'shown (search applied)' : 'shown'));
+    var rs = $('reasons'); rs.textContent='';
+    var keys = Object.keys(S.reasons).sort(function(a,b){return S.reasons[b]-S.reasons[a];});
+    /* The four biggest reasons are shown; the rest sit behind a "+N more" button so the line stays short. */
+    var REASON_MAX = 4, extraReasons = [];
+    keys.forEach(function(k,i){
+      var sp = h('span','',[t('span','num',String(S.reasons[k])), document.createTextNode(' '+k.charAt(0).toLowerCase()+k.slice(1))]);
+      if(i>=REASON_MAX){ sp.hidden = !S.reasonsOpen; extraReasons.push(sp); }
+      rs.appendChild(sp);
+    });
+    if(keys.length){ rs.insertBefore(t('span','glabel','Hidden by your limits:'), rs.firstChild); }
+    if(extraReasons.length){
+      var rb = t('button','link', S.reasonsOpen ? 'Show fewer' : '+'+extraReasons.length+' more reasons'); rb.type = 'button';
+      rb.setAttribute('aria-expanded', S.reasonsOpen?'true':'false');
+      rb.addEventListener('click',function(){
+        S.reasonsOpen = !S.reasonsOpen;
+        extraReasons.forEach(function(e){ e.hidden = !S.reasonsOpen; });
+        rb.textContent = S.reasonsOpen ? 'Show fewer' : '+'+extraReasons.length+' more reasons';
+        rb.setAttribute('aria-expanded', S.reasonsOpen?'true':'false');
+      });
+      rs.appendChild(rb);
+    }
+    var list = $('list'); list.textContent='';
+    if(!rows.length){
+      if(elig) list.appendChild(t('li','empty','No results match your search.'));
+      else {
+        var li = document.createElement('li'); li.className = 'empty';
+        li.appendChild(t('strong','','Nothing meets your limits.'));
+        if(keys.length) li.appendChild(document.createTextNode(' Most roles were removed by: '+keys[0].charAt(0).toLowerCase()+keys[0].slice(1)+' ('+S.reasons[keys[0]]+').'));
+        li.appendChild(document.createElement('br'));
+        var rb = t('button','','Reset limits'); rb.type = 'button'; rb.addEventListener('click',resetLimits);
+        li.appendChild(rb); list.appendChild(li);
+      }
+    }
+    rows.slice(0,shownN).forEach(function(r){ list.appendChild(card(r)); });
+    $('more').hidden = rows.length<=shownN;
+    $('more').textContent = 'Show '+Math.min(PAGE_SIZE, rows.length-shownN)+' more';
+    var none = !rows.length, why = 'Nothing to export: no roles match your limits and search.';
+    $('exportCsv').disabled = none; $('copyCsv').disabled = none;
+    $('exportCsv').title = none ? why : ''; $('copyCsv').title = none ? why : '';
+    if(none) exportStatus(why);
+    updateExportButtons();
+  }
+
+  var CHIP_MAX = 4;
+  function chipItems(sc){
+    var items = [], hard = [], soft = [];
+    sc.missingReq.forEach(function(n){ (SOFT_RE.test(normText(n))?soft:hard).push(n); });
+    hard.forEach(function(n){ items.push({g:'Gaps',cls:'chip miss',txt:'Missing: '+n}); });
+    soft.forEach(function(n){ items.push({g:'Gaps',cls:'chip miss soft',txt:'Missing: '+n}); });
+    sc.matchedReq.forEach(function(n){ items.push({g:'Matches',cls:'chip match',txt:n+' (required)'}); });
+    sc.matchedPref.forEach(function(n){ items.push({g:'Matches',cls:'chip match',txt:n}); });
+    sc.flags.forEach(function(n){ items.push({g:'Heads up',cls:'chip flag',txt:n}); });
+    return items;
+  }
+  function chipBox(sc){
+    var items = chipItems(sc), box = document.createElement('div'); box.className = 'chips';
+    if(!items.length) return null;
+    var extra = [], lastG = null;
+    items.forEach(function(it,i){
+      if(it.g!==lastG){ lastG = it.g; var lb = t('span','glabel',it.g); box.appendChild(lb); if(i>=CHIP_MAX){ lb.hidden = true; extra.push(lb); } }
+      var c = t('span',it.cls,it.txt); box.appendChild(c);
+      if(i>=CHIP_MAX){ c.hidden = true; extra.push(c); }
+    });
+    if(items.length>CHIP_MAX){
+      var open = false, b = t('button','link','+'+(items.length-CHIP_MAX)+' more'); b.type = 'button';
+      b.setAttribute('aria-expanded','false');
+      b.addEventListener('click',function(){
+        open = !open;
+        extra.forEach(function(e){ e.hidden = !open; });
+        b.textContent = open ? 'Show fewer' : '+'+(items.length-CHIP_MAX)+' more';
+        b.setAttribute('aria-expanded', open?'true':'false');
+      });
+      box.appendChild(b);
+    }
+    return box;
+  }
+  /* Plain-English reasons from the matcher first, then the skill counts. */
+  function fitLine(sc){
+    var parts = (sc.reasons||[]).slice(0,3);
+    if(!parts.length) parts.push('little in common with your CV');
+    parts.push(sc.reqN ? sc.matchedReq.length+' of '+sc.reqN+' required skills' : 'no required skills listed');
+    if(sc.prefN) parts.push(sc.matchedPref.length+' of '+sc.prefN+' preferred');
+    return parts.join('; ');
+  }
+
+  function card(r){
+    var l = r.l, sc = r.sc, fs = finalScore(r), cl = S.ai[l.id], who = S.aiLabel==='Claude' ? 'Claude' : 'your AI';
+    var li = document.createElement('li'); li.className='item';
+    var band = fs>=70 ? ['Strong',''] : (fs>=45 ? ['Possible',' mid'] : ['Stretch',' low']);
+    var n1 = t('span','',String(fs)), n2 = t('small','',band[0]);
+    n1.setAttribute('aria-hidden','true'); n2.setAttribute('aria-hidden','true');
+    var pill = h('div','score'+band[1],[n1, n2, t('span','sr','Match score '+fs+' of 100, '+band[0]+(cl?', score from '+who:''))]);
+    li.appendChild(pill);
+    var body = document.createElement('div'); body.style.minWidth='0';
+    body.appendChild(t('h3','',l.title||'Untitled role'));
+    var many = r.intakes.length>1;
+    var meta = document.createElement('div'); meta.className='meta';
+    if(l.company) meta.appendChild(t('span','',l.company));
+    var mf = modeFlags(l);
+    meta.appendChild(t('span','',(l.location||l.country||'Location not listed')+(mf.remote ? (mf.onsite?' (hybrid)':' (remote)') : '')));
+    var pay = fmtMoney(l);
+    if(pay){
+      var conv = r.eur!=null && String(l.currency).toUpperCase()!=='EUR';
+      meta.appendChild(t('span','num',pay + (conv ? '  \u2248 '+Math.round(r.eur).toLocaleString('en')+' EUR/mo (approx., rates as of Nov 2026)' : '')));
+    } else meta.appendChild(t('span','','Pay not listed'));
+    if(many) meta.appendChild(t('span','num',r.intakes.length+' intakes'));
+    else {
+      var dl = deadlineInfo(r.slot);
+      if(dl) meta.appendChild(t('span','num '+dl.cls,'Apply by '+dl.txt));
+      if(r.slot && r.slot.start_date) meta.appendChild(t('span','num','Starts '+String(r.slot.start_date).slice(0,10)));
+    }
+    body.appendChild(meta);
+    body.appendChild(t('p','fit',(cl?'Score from '+who+'. Keyword match: ':'Why this score: ')+fitLine(sc)+'.'));
+    if(many){
+      var ul = document.createElement('ul'); ul.className = 'intakes';
+      r.intakes.forEach(function(it,i){
+        var row = document.createElement('li'), d = deadlineInfo(it.slot);
+        row.appendChild(t('span','num'+(d&&d.cls?' '+d.cls:''), d ? 'Apply by '+d.txt : 'No deadline listed'));
+        if(it.slot && it.slot.start_date) row.appendChild(t('span','num','Starts '+String(it.slot.start_date).slice(0,10)));
+        var iu = safeHttps(it.l.url);
+        if(iu){ var ia = t('a','','Open intake '+(i+1)+' on AIESEC'); ia.href = iu; ia.target='_blank'; ia.rel='noopener noreferrer'; row.appendChild(ia); }
+        ul.appendChild(row);
+      });
+      body.appendChild(ul);
+    }
+    var chips = chipBox(sc);
+    if(chips) body.appendChild(chips);
+
+    if(cl){
+      var w = document.createElement('p'); w.className='why';
+      if(cl.why){ w.appendChild(t('b','','Why: ')); w.appendChild(document.createTextNode(cl.why)); }
+      if(cl.gap){ w.appendChild(document.createElement('br')); w.appendChild(t('b','','Gap: ')); w.appendChild(document.createTextNode(cl.gap)); }
+      body.appendChild(w);
+    }
+    var act = document.createElement('div'); act.className='actions';
+    var u = safeHttps(r.intakes[0].l.url);
+    if(u && !many){ var a = t('a','','Open on AIESEC'); a.href = u; a.target='_blank'; a.rel='noopener noreferrer'; act.appendChild(a); }
+    if(l.description){
+      var d = document.createElement('details');
+      d.appendChild(t('summary','','Role description'));
+      d.appendChild(t('p','',String(l.description).replace(/\u00A0/g,' ').slice(0,900)+(String(l.description).length>900?'\u2026':'')));
+      act.appendChild(d);
+    }
+    body.appendChild(act);
+    li.appendChild(body);
+    return li;
+  }
+
+  /* --- CSV --- */
+  function csvRows(){
+    return S.rows.map(function(r,i){
+      var l=r.l, dl = deadlineInfo(r.slot);
+      return [i+1, finalScore(r), l.title, l.company, l.country, l.location, l.type,
+        Number(l.salary)>0 ? l.salary+' '+(l.currency||'')+' '+(l.period||'') : '',
+        r.eur!=null ? Math.round(r.eur) : '', dl?dl.date:'', r.slot&&r.slot.start_date?String(r.slot.start_date).slice(0,10):'',
+        r.sc.matchedReq.concat(r.sc.matchedPref).join('; '), r.sc.missingReq.join('; '), r.sc.flags.join('; '), safeHttps(r.intakes[0].l.url)||''];
+    });
+  }
+  /* Plain browser download of a Blob. Returns true if the browser accepted the click (it cannot tell whether the file was saved). */
+  function blobDownload(name, data){
+    try{
+      if(typeof Blob!=='function' || !window.URL || typeof URL.createObjectURL!=='function' || !('download' in document.createElement('a'))) return false;
+      var url = URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+      var a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 10000);
+      return true;
+    }catch(e){ return false; }
+  }
+  function showCsvBox(data, msg){
+    var bx = $('csvBox'); bx.value = data.replace(/^\uFEFF/,''); bx.hidden = false; bx.focus(); bx.select();
+    exportStatus(msg, true);
+  }
+  var DL_GONE = /^(unavailable|host_unavailable|not_granted|capability_disabled|capability_removed|extension_not_enabled|rejected_extension)$/;
+  async function doExport(){
+    var data = toCsv(csvRows()), name = 'global-talent-shortlist.csv', n = S.rows.length;
+    if(S.downloads){
+      try{
+        await S.downloads.save({filename:name, data:data});
+        exportStatus('Saved '+n+' role'+(n===1?'':'s')+' as '+name+'.');
+        return;
+      }catch(e){
+        var code = e && e.code ? String(e.code) : '';
+        if(code==='declined'){ exportStatus('Save cancelled. Press Export CSV to try again.'); return; }
+        if(code==='rate_limited'){ exportStatus('A save prompt is already open or you tried too often. Wait a moment, then press Export CSV again.'); return; }
+        if(DL_GONE.test(code)) S.downloads = null;          /* this view cannot save files: use the browser download from now on */
+        else { exportStatus('Could not save the file ('+(code||'error')+'). Try again, or use Copy CSV.', true); return; }
+      }
+    }
+    /* Inside a Claude artifact the page cannot start a browser download itself, and visitors from outside
+       the owner's organization are not offered the save prompt. Copy the list instead of failing silently. */
+    if(window.claude && typeof window.claude.use==='function'){
+      copyText(data).then(function(){ $('csvBox').hidden = true; exportStatus('Saving a file is not available to you on this link, so the list ('+n+' role'+(n===1?'':'s')+') was copied instead. Paste it into a spreadsheet such as Excel or Google Sheets.'); },
+        function(){ showCsvBox(data, 'Saving a file is not available to you on this link. The CSV is selected below: press Ctrl+C (Cmd+C on a Mac) to copy it, then paste it into a spreadsheet.'); });
+      return;
+    }
+    if(blobDownload(name, data)) exportStatus('Download started: '+name+' ('+n+' role'+(n===1?'':'s')+'). If no file appears, press Copy CSV.');
+    else showCsvBox(data, 'This browser cannot save the file here. The CSV is selected below: press Ctrl+C (Cmd+C on a Mac) to copy it, then paste it into a spreadsheet or text file.');
+  }
+  /* Copy text: the clipboard API first; where a page is not allowed to use it (embedded pages, file://),
+     the older select-and-copy command; the caller shows a selectable box if both fail. */
+  function copyText(text){
+    var p;
+    try{ p = navigator.clipboard.writeText(text); }catch(e){ p = Promise.reject(e); }
+    return p.then(null, function(){
+      var ta = document.createElement('textarea'), ok = false;
+      ta.value = text; ta.setAttribute('readonly',''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      try{ ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      if(!ok) throw new Error('copy blocked');
+    });
+  }
+  function doCopy(){
+    var data = toCsv(csvRows());
+    var p = copyText(data);
+    p.then(function(){ $('csvBox').hidden = true; exportStatus('Copied '+S.rows.length+' roles as CSV.'); },
+           function(){
+             showCsvBox(data, 'The browser blocked copying (or has no clipboard here). The CSV is selected below: press Ctrl+C (Cmd+C on a Mac) to copy it.');
+           });
+  }
+
+  /* --- AI second opinion: one click with Claude, or paste to any AI chat --- */
+  function aiTop(){ return S.eligible.slice(0,CLAUDE_TOP); }
+  function aiPromptText(){
+    var cv = $('cvText').value;
+    if($('aiRedact').checked) cv = redactContacts(cv);
+    var top = aiTop();
+    return {text:buildAiPrompt(cv, top.map(function(r){return r.l;})), ids:top.map(function(r){return String(r.l.id);})};
+  }
+  function aiBanner(){
+    var n = Object.keys(S.ai).length, b = $('aiBanner');
+    b.hidden = !n;
+    if(n) $('aiBannerText').textContent = 'Showing scores from '+(S.aiLabel==='Claude'?'Claude':'your AI')+' for '+n+' role'+(n===1?'':'s')+'. Other roles keep their keyword score.';
+  }
+  function applyAiItems(items, label){
+    S.ai = {}; S.aiLabel = label;
+    items.forEach(function(o){ S.ai[o.id] = {score:o.score, why:o.why, gap:o.gap}; });
+    aiBanner(); render();
+  }
+  function setAiStatus(msg, err){ var e = $('aiStatus'); e.textContent = msg; e.className = 'hint'+(err?' err':''); }
+  function showPromptBox(txt){
+    var bx = $('promptBox'); bx.value = txt; bx.hidden = false; bx.focus(); bx.select();
+  }
+  function copyPrompt(){
+    if(!S.eligible.length){ $('promptStatus').textContent = 'No roles meet your limits, so there is nothing to ask about.'; return; }
+    var pr = aiPromptText(), st = $('promptStatus');
+    S.aiSent = pr.ids;
+    var kc = Math.round(pr.text.length/1000);
+    var p = copyText(pr.text);
+    p.then(function(){ $('promptBox').hidden = true; st.textContent = 'Copied ('+kc+'k characters, '+pr.ids.length+' roles). Now paste it into your AI chat.'; },
+           function(){ showPromptBox(pr.text); st.textContent = 'Copying is blocked here. The prompt is selected below: press Ctrl+C (Cmd+C on a Mac), then paste it into your AI chat.'; });
+  }
+  function applyPasted(){
+    var txt = $('aiAnswer').value;
+    if(!txt.trim()){ setAiStatus('Paste the AI\u2019s answer in the box first.', true); return; }
+    var ids = S.aiSent || S.listings.map(function(l){ return String(l.id); });
+    var r = parseAiAnswer(txt, ids);
+    if(!r.ok){ setAiStatus(r.message, true); return; }
+    applyAiItems(r.items, 'your AI');
+    setAiStatus(r.message + ' Scores are shown on the cards below.', false);
+  }
+  function claudeError(e){
+    var c = e && e.code ? String(e.code) : 'error';
+    if(c==='not_granted') return 'Claude was not allowed. Use the other option below.';
+    if(c==='rate_limited') return 'Too many requests right now. Wait a minute and try again.';
+    if(c==='prompt_too_large') return 'The CV is too long for one request. Shorten the CV text and try again.';
+    if(c==='refused') return 'Claude declined to answer. Try the other option below.';
+    if(c==='invalid_json' || c==='empty_completion') return 'Claude did not return a usable list. Press the button again, or use the other option below.';
+    return 'Claude could not answer ('+c+'). Try again, or use the other option below.';
+  }
+  async function askClaude(){
+    var sample = S.sample; if(!sample) return;
+    var top = aiTop(); if(!top.length) return;
+    var pr = aiPromptText(), gen = S.gen, st = $('claudeStatus');
+    S.aiSent = pr.ids;
+    var ctl = new AbortController(); S.claudeAbort = ctl;
+    $('askClaude').disabled = true; $('stopClaude').hidden = false;
+    st.textContent = 'Asking Claude\u2026 this can take a minute or two.';
+    try{
+      var out = await sample(pr.text, {signal:ctl.signal, modelTier:'default'});
+      if(gen!==S.gen){ st.textContent = 'Stopped: the CV or languages changed. Press the button again to re-rank.'; return; }
+      var r = parseAiAnswer(out && out.text, pr.ids);
+      if(!r.ok){ st.textContent = 'Claude answered, but no scores could be read. Press the button again, or use the other option below.'; return; }
+      applyAiItems(r.items, 'Claude');
+      st.textContent = 'Done. '+r.message+(out && out.truncated ? ' The answer was cut short.' : '');
+    }catch(e){
+      if(gen!==S.gen){ st.textContent = 'Stopped: the CV or languages changed. Press the button again to re-rank.'; return; }
+      if(e && (e.code==='cancelled' || e.name==='AbortError' || ctl.signal.aborted)){ st.textContent = 'Stopped.'; return; }
+      if(e && /^(not_granted|sampling_disabled|not_declared|session_expired|capability_disabled|capability_removed)$/.test(String(e.code))){ $('aiClaude').hidden = true; S.sample = null; setAiStatus(claudeError(e), true); return; }
+      st.textContent = claudeError(e);
+    } finally {
+      S.claudeAbort = null; $('askClaude').disabled = false; $('stopClaude').hidden = true;
+    }
+  }
+  function backToKeyword(){
+    S.ai = {}; S.aiLabel = ''; aiBanner(); render();
+    setAiStatus('Back to keyword scores.', false); $('claudeStatus').textContent = '';
+  }
+
+  /* --- init --- */
+  var STALE_DAYS = 7;
+  function setupFooter(){
+    var m = S.meta||{}, p = $('snap'); p.textContent='';
+    var when = m.fetched_at ? String(m.fetched_at).replace('T',' ').replace(/Z$/,' UTC') : 'unknown date';
+    p.appendChild(document.createTextNode((S.liveData?'Listings (live daily list): ':'Listings snapshot: ')+when+(m.fetched!=null?', '+m.fetched+' roles':'')+'. Source: '));
+    var src = String(m.source||'');
+    var mm = src.match(/https:\/\/[^\s)]+/);
+    var link = mm ? mm[0] : 'https://aiesec.org';
+    var a = t('a','','AIESEC Global Talent listings'); a.href = link; a.target='_blank'; a.rel='noopener noreferrer';
+    p.appendChild(a);
+    p.appendChild(document.createTextNode('. The snapshot may be out of date, check the role on AIESEC.'));
+    staleNotice();
+  }
+  /* A snapshot older than 7 days gets a clear notice with its date and age. */
+  function staleNotice(){
+    var n = $('staleNote'), f = (S.meta||{}).fetched_at, ms = f ? Date.parse(f) : NaN;
+    n.textContent = '';
+    if(!isFinite(ms)){ n.hidden = false; n.appendChild(t('b','','Snapshot date unknown. ')); n.appendChild(document.createTextNode('Roles may have closed or changed, so check each role on AIESEC before you apply.')); return; }
+    var days = Math.floor((Date.now()-ms)/86400000);
+    if(days<=STALE_DAYS){ n.hidden = true; return; }
+    n.hidden = false;
+    n.appendChild(t('b','','This list is out of date. '));
+    n.appendChild(document.createTextNode('The listings were collected on '+new Date(ms).toISOString().slice(0,10)+', '+days+' days ago. Roles may have closed or changed, so check each role on AIESEC before you apply.'));
+  }
+
+  async function detectCapabilities(){
+    var cl = window.claude;
+    if(!cl || typeof cl.use!=='function') return;
+    try{
+      var sm = await cl.use('sample');
+      if(typeof sm==='function'){ S.sample = sm; $('aiClaude').hidden = false; }
+    }catch(e){}
+    try{
+      var dn = await cl.use('downloads');
+      if(dn && typeof dn.save==='function') S.downloads = dn;
+    }catch(e){}
+    try{ await setupDesktop(await cl.use('desktop')); }catch(e){}
+  }
+
+  /* Desktop app (Claude desktop app only): an install button where Claude offers it, and the app's own icon. */
+  function appIconPng(){
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d'); if(!g) return null;
+    g.fillStyle = '#0a6a5d'; g.fillRect(0,0,256,256);
+    g.fillStyle = '#ffffff'; g.font = 'bold 132px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('GT', 128, 118);
+    g.fillRect(48, 196, 160, 14);
+    return c.toDataURL('image/png');
+  }
+  async function setupDesktop(dk){
+    if(!dk) return;
+    try{
+      if(dk.app && dk.app.dock && typeof dk.app.dock.setIcon==='function'){ var png = appIconPng(); if(png) dk.app.dock.setIcon(png).catch(function(){}); }
+    }catch(e){}
+    if(!dk.install || typeof dk.install.state!=='function') return;
+    var st = await dk.install.state();
+    if(st==='installed'){ $('installRow').hidden = false; $('installApp').hidden = true; $('installStatus').textContent = 'Installed as an app on this computer.'; return; }
+    if(st!=='available') return;
+    $('installRow').hidden = false;
+    $('installApp').addEventListener('click',function(){
+      var out = $('installStatus');
+      dk.install.request().then(function(r){
+        if(r==='installed'){ $('installApp').hidden = true; out.textContent = 'Installing. Claude will tell you when the app is ready.'; }
+        else if(r==='cancelled') out.textContent = 'Not installed. Press the button to try again.';
+        else out.textContent = 'This app cannot be installed here. Open the link in the Claude desktop app to install it.';
+      }, function(){ out.textContent = 'This app cannot be installed here. Open the link in the Claude desktop app to install it.'; });
+    });
+  }
+
+  /* The listings file that the project's website refreshes every day (GitHub Pages, allows cross-origin reads).
+     Asked for only when the page runs inside Claude; resolves null on any failure or after 6 seconds. */
+  var LIVE_DATA_URL = 'https://MaHmOuDeB.github.io/global-talent-matcher/listings.json';
+  function fetchLiveData(){
+    try{
+      if(!/(^|\.)claudeusercontent\.com$/.test(String(location.hostname||''))) return Promise.resolve(null);
+      var timer = new Promise(function(res){ setTimeout(function(){ res(null); }, 6000); });
+      var get = fetch(LIVE_DATA_URL,{cache:'no-cache'}).then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){ return d && Array.isArray(d.listings) && d.listings.length ? d : null; }, function(){ return null; });
+      return Promise.race([get, timer]);
+    }catch(e){ return Promise.resolve(null); }
+  }
+
+  async function init(){
+    $('cvText').value = SAMPLE_CV;
+    $('pick').addEventListener('click',function(){ $('file').click(); });
+    $('file').addEventListener('change',function(){ handleFile($('file').files[0]); $('file').value=''; });
+    var drop = $('drop');
+    ['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+    ['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
+    drop.addEventListener('drop',function(e){ var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; handleFile(f); });
+    $('useSample').addEventListener('click',function(){ S.fileSeq++; $('cvText').value = SAMPLE_CV; S.langTouched=false; onCvChanged(true); setCvStatus('Example CV loaded.'); });
+    var typing = null;
+    $('cvText').addEventListener('input',function(){ clearTimeout(typing); S.fileSeq++; typing = setTimeout(function(){ onCvChanged(!S.langTouched); pasteStatus(); }, 400); });
+
+    ['openOnly','startFrom','startTo','minPay','noPay','duration','nat','gradHide','sort'].forEach(function(id){ $(id).addEventListener('input',refresh); $(id).addEventListener('change',refresh); });
+    document.querySelectorAll('input[name=mode]').forEach(function(r){ r.addEventListener('change',refresh); });
+    $('graduated').addEventListener('change',function(){ $('gradHideRow').hidden = !$('graduated').checked; refresh(); });
+    $('search').addEventListener('input',function(){ S.shown = PAGE_SIZE; render(); });
+    $('sort').addEventListener('change',function(){ render(); });
+    $('more').addEventListener('click',function(){ S.shown += PAGE_SIZE; render(); });
+    $('askClaude').addEventListener('click',askClaude);
+    $('copyPrompt').addEventListener('click',copyPrompt);
+    $('applyAi').addEventListener('click',applyPasted);
+    $('aiBack').addEventListener('click',backToKeyword);
+    $('countryFilter').addEventListener('input',filterCountries);
+    $('stopClaude').addEventListener('click',function(){ if(S.claudeAbort) S.claudeAbort.abort(); });
+    $('exportCsv').addEventListener('click',doExport);
+    $('copyCsv').addEventListener('click',doCopy);
+    document.querySelectorAll('form').forEach(function(f){ f.addEventListener('submit',function(e){ e.preventDefault(); }); });
+
+    detectCapabilities();
+
+    try{
+      /* An offline single-file build puts the data in window.GTM_DATA; otherwise it is fetched. */
+      var live = fetchLiveData();
+      if(window.GTM_DATA && typeof window.GTM_DATA==='object') S.data = window.GTM_DATA;
+      else {
+        var res = await fetch('listings.json',{cache:'no-cache'});
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        S.data = await res.json();
+      }
+      /* Inside Claude the copy published with the page can be days old: use the daily list from the
+         project's website when it can be reached and is newer. */
+      var fresh = await live;
+      if(fresh && String((fresh.meta||{}).fetched_at||'') > String((S.data.meta||{}).fetched_at||'')){ S.data = fresh; S.liveData = true; }
+    }catch(e){
+      $('loadMsg').textContent = 'Could not load the listings ('+(e&&e.message?e.message:'error')+'). Reload the page to try again.';
+      $('loadMsg').className = 'status err';
+      return;
+    }
+    S.meta = S.data.meta||{}; S.listings = Array.isArray(S.data.listings)?S.data.listings:[]; CORPUS_LISTINGS = S.listings;
+    $('loadMsg').textContent = '';
+    // vocabularies from data. Duplicate roles (same title, company and place) become one group.
+    var cc = {}, lc = {}, gm = {}, nm = {}, dn = $('dlNat');
+    S.listings.forEach(function(l){
+      var k = normText(l.title)+'|'+normText(l.company)+'|'+normText(l.location);
+      if(!gm[k]){ gm[k] = []; S.groups.push(gm[k]); if(l.country) cc[l.country] = (cc[l.country]||0)+1; }
+      gm[k].push(l);
+      (l.languages||[]).forEach(function(x){ if(x.name) lc[x.name] = (lc[x.name]||0)+1; });
+      (l.nationalities||[]).forEach(function(n){ if(n && !nm[normText(n)]){ nm[normText(n)] = n; } });
+    });
+    S.natMap = nm;
+    Object.keys(nm).map(function(k){ return nm[k]; }).sort().forEach(function(n){ var o = document.createElement('option'); o.value = n; dn.appendChild(o); });
+    S.countryList = Object.keys(cc).sort(function(a,b){ return cc[b]-cc[a] || (a<b?-1:1); }).map(function(n){ return {name:n, count:cc[n]}; });
+    S.langNames = Object.keys(lc).sort(function(a,b){ return lc[b]-lc[a] || (a<b?-1:1); });
+    buildCountryList(); drawCountrySummary();
+    setupFooter();
+    onCvChanged(true);
+  }
+  init();
+})();
+}
+</script>
