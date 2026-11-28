@@ -185,7 +185,7 @@ footer{margin-top:32px;padding-top:16px;border-top:2px solid var(--fg);font-size
 <header class="top">
   <h1>Global Talent Matcher</h1>
   <p class="lede">See which AIESEC Global Talent internships fit your CV best. 1 Add your CV, 2 set your limits, 3 see ranked matches; results update as you change anything. Matching only: nothing is written or sent for you.</p>
-  <div class="row" id="installRow" hidden style="margin-top:12px"><button type="button" id="installApp">Install as an app</button><span class="hint" id="installStatus" role="status" aria-live="polite">Adds it to this computer with its own window and icon (needs the Claude desktop app).</span></div>
+  <div class="row" id="installRow" hidden style="margin-top:12px"><button type="button" id="installApp">Install as an app</button><span class="hint" id="installStatus" role="status" aria-live="polite"></span></div>
 </header>
 
 <div class="notice" id="staleNote" role="status" hidden></div>
@@ -197,6 +197,7 @@ footer{margin-top:32px;padding-top:16px;border-top:2px solid var(--fg);font-size
     <li><b>The score is a keyword match</b> between your CV and each role's skills, field, languages and text. It is not a hiring chance.</li>
     <li><b>The AI opinion is optional.</b> It re-scores the 30 best roles and gives a short reason. You can copy a prompt into any AI chat, or use one click if you open this page in Claude.</li>
     <li><b>Limits.</b> The data is a snapshot, so a role may have closed or changed. Duplicate roles are merged into one card. Pay in other currencies is converted roughly.</li>
+    <li id="howInstall" hidden><b>Install it.</b> In Chrome or Edge, use the Install button at the top. In Safari, use Share, then &quot;Add to Dock&quot; or &quot;Add to Home Screen&quot;.</li>
     <li><b>Always check the role on AIESEC</b> before you apply. This is an independent tool and does not apply for you.</li>
   </ul></div>
 </details>
@@ -1006,6 +1007,7 @@ if(typeof document !== 'undefined'){
     }catch(e){}
     if(!dk.install || typeof dk.install.state!=='function') return;
     var st = await dk.install.state();
+    $('installStatus').textContent = 'Adds it to this computer with its own window and icon (needs the Claude desktop app).';
     if(st==='installed'){ $('installRow').hidden = false; $('installApp').hidden = true; $('installStatus').textContent = 'Installed as an app on this computer.'; return; }
     if(st!=='available') return;
     $('installRow').hidden = false;
@@ -1018,6 +1020,38 @@ if(typeof document !== 'undefined'){
       }, function(){ out.textContent = 'This app cannot be installed here. Open the link in the Claude desktop app to install it.'; });
     });
   }
+
+  /* Website build only (the build adds a manifest link): browser install button. */
+  function setupWebInstall(){
+    if(!document.querySelector('link[rel="manifest"]')) return;
+    $('howInstall').hidden = false;
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt',function(e){
+      e.preventDefault(); deferred = e;
+      $('installStatus').textContent = 'Adds it to this device with its own icon and window. It keeps itself up to date.';
+      $('installApp').hidden = false; $('installRow').hidden = false;
+    });
+    $('installApp').addEventListener('click',function(){
+      if(!deferred) return;
+      var d = deferred; deferred = null;
+      try{ d.prompt(); }catch(err){}
+    });
+    window.addEventListener('appinstalled',function(){ deferred = null; $('installRow').hidden = true; });
+    /* Safari has no install prompt: show the two steps instead (not when already running as an app). */
+    setTimeout(function(){
+      try{
+        if(deferred || !$('installRow').hidden) return;
+        if((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) return;
+        var ua = String(navigator.userAgent||'');
+        if(!/Safari\//.test(ua) || /Chrome|Chromium|Edg\/|OPR\/|CriOS|FxiOS/.test(ua)) return;
+        var phone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1);
+        $('installApp').hidden = true;
+        $('installStatus').textContent = phone ? 'To install as an app: tap Share, then "Add to Home Screen".' : 'To install as an app: choose File, then "Add to Dock" (or Share, then "Add to Dock").';
+        $('installRow').hidden = false;
+      }catch(e){}
+    }, 2500);
+  }
+  setupWebInstall();
 
   /* The listings file that the project's website refreshes every day (GitHub Pages, allows cross-origin reads).
      Asked for only when the page runs inside Claude; resolves null on any failure or after 6 seconds. */

@@ -3,7 +3,7 @@
 // Writes ship/GlobalTalentMatcher.html (one file, works from file://, offline), ship/site/ (static web folder), ship/NOTICE.txt.
 // The vendor files are checked against the cdnjs SRI hashes on every run (hashes recorded below, taken from
 // https://api.cdnjs.com/libraries/<name>/<version>?fields=sri).
-import { readFileSync, writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, statSync, copyFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -87,7 +87,16 @@ writeFileSync(path.join(ship, 'GlobalTalentMatcher.html'), single);
 const site = path.join(ship, 'site');
 rmSync(site, { recursive: true, force: true });
 mkdirSync(site, { recursive: true });
-writeFileSync(path.join(site, 'index.html'), doc(headItems.join('\n'), bodyHtml));
+// PWA (website only): manifest, icons, theme colour, service worker registration. Relative URLs: the site lives under a sub-path.
+const pwaHead =
+  '<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#0a6a5d">\n' +
+  '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">';
+const swReg = '<script>\nif(\'serviceWorker\' in navigator && window.isSecureContext){ window.addEventListener(\'load\',function(){ navigator.serviceWorker.register(\'./sw.js\').catch(function(){}); }); }\n</script>';
+writeFileSync(path.join(site, 'index.html'), doc(headItems.join('\n') + '\n' + pwaHead, bodyHtml + '\n' + swReg));
+copyFileSync(app('sw.js'), path.join(site, 'sw.js'));
+copyFileSync(app('manifest.webmanifest'), path.join(site, 'manifest.webmanifest'));
+mkdirSync(path.join(site, 'icons'), { recursive: true });
+for (const f of readdirSync(app('icons'))) if (f.endsWith('.png')) copyFileSync(app('icons/' + f), path.join(site, 'icons', f));
 writeFileSync(path.join(site, 'match.js'), matchJs);
 writeFileSync(path.join(site, 'ai.js'), aiJs);
 writeFileSync(path.join(site, 'listings.json'), listingsRaw);
@@ -132,4 +141,4 @@ writeFileSync(path.join(ship, 'NOTICE.txt'), notice);
 
 const kb = (f) => (statSync(f).size / 1024).toFixed(0) + ' KB';
 console.log('single file', kb(path.join(ship, 'GlobalTalentMatcher.html')), '| listings', (data.listings || []).length, '| snapshot', data.meta && data.meta.fetched_at, '| fonts links dropped', fontsDropped);
-for (const f of ['index.html', 'match.js', 'ai.js', 'listings.json', 'pdf.worker.min.js']) console.log('  site/' + f, kb(path.join(site, f)));
+for (const f of ['index.html', 'match.js', 'ai.js', 'listings.json', 'pdf.worker.min.js', 'sw.js', 'manifest.webmanifest']) console.log('  site/' + f, kb(path.join(site, f)));
