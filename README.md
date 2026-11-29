@@ -16,7 +16,7 @@ affiliated with AIESEC. It only matches: it never applies or writes anything for
 
 ## How the listings stay up to date
 
-A scheduled GitHub Actions workflow (`.github/workflows/update.yml`) runs once a day:
+A scheduled GitHub Actions workflow (`.github/workflows/update.yml`) runs twice a day (04:23 and 16:47 UTC):
 
 1. `tools/collect_ids.mjs` opens the public AIESEC search page and collects every Global Talent listing id.
 2. `tools/fetch_listings.py` reads each public listing page and extracts the fields the app needs.

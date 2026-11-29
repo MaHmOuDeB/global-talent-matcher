@@ -1,10 +1,12 @@
-# Collects the AIESEC Global Talent listings once a day, checks them, saves them in the repository
+# Collects the AIESEC Global Talent listings twice a day, checks them, saves them in the repository
 # and publishes the app as a website (GitHub Pages). No AI and no personal computer involved.
 name: Update listings and publish site
 
 on:
   schedule:
+    # Two times a day, so one skipped or late run does not leave the list a day old.
     - cron: '23 4 * * *'   # every day at 04:23 UTC
+    - cron: '47 16 * * *'  # every day at 16:47 UTC
   workflow_dispatch:
     inputs:
       refresh:
@@ -52,7 +54,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/listings.json data/daily_changes.csv
-          git diff --cached --quiet || git commit -m "Daily listings update $(date -u +%F)"
+          git diff --cached --quiet || git commit -m "Listings update $(date -u +%F)"
           git push
 
       - name: Build the website
